@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi"> <!-- Trang dùng tiếng Việt -->
+<head>
+  <meta charset="UTF-8"> <!-- Bảng mã UTF-8 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsive -->
+  <title>Trang chủ - 241A010202</title>
+  <style>
+    * { box-sizing: border-box; }           /* Padding và border tính vào kích thước */
+    body {
+      margin: 0;                            /* Bỏ lề mặc định */
+      padding: 24px;                        /* Đệm quanh trang */
+      font-family: "Segoe UI", Arial, sans-serif; /* Font chữ */
+      background: #eef1f5;                  /* Nền trang */
+      color: #1b2433;                       /* Màu chữ */
+    }
+    .card {
+      max-width: 520px;                     /* Rộng tối đa 520px */
+      margin: 0 auto;                       /* Căn giữa */
+      padding: 28px;                        /* Đệm trong */
+      text-align: center;                   /* Căn giữa nội dung */
+      background: #fff;                     /* Nền trắng */
+      border-radius: 12px;                  /* Bo góc */
+      box-shadow: 0 6px 24px rgba(0,0,0,0.1); /* Đổ bóng */
+    }
+    .avatar {
+      position: relative;                   /* Làm mốc cho chữ cái dự phòng */
+      width: 140px;                         /* Rộng 140px */
+      height: 140px;                        /* Cao 140px */
+      margin: 0 auto 12px;                  /* Căn giữa, cách dưới 12px */
+      border-radius: 50%;                   /* Hình tròn */
+      overflow: hidden;                     /* Cắt ảnh theo hình tròn */
+      background: #2f5bff;                  /* Nền xanh khi chưa có ảnh */
+      color: #fff;                          /* Chữ trắng */
+      font-size: 2.4rem;                    /* Chữ to */
+      font-weight: 700;                     /* Chữ đậm */
+      display: flex;                        /* Căn giữa chữ cái dự phòng */
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar img {
+      position: absolute;                   /* Phủ lên chữ cái dự phòng */
+      inset: 0;                             /* Kín toàn bộ khung */
+      width: 100%;                          /* Rộng hết khung */
+      height: 100%;                         /* Cao hết khung */
+      object-fit: cover;                    /* Ảnh phủ kín khung, không méo */
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; } /* Tiêu đề */
+    p { margin: 4px 0; }                    /* Dòng thông tin */
+    nav { margin-top: 20px; }               /* Khối menu */
+    nav ul { list-style: none; margin: 0; padding: 0; } /* Bỏ chấm đầu dòng */
+    nav li { margin-bottom: 10px; }         /* Khoảng cách giữa các mục */
+    nav a {
+      display: block;                       /* Link chiếm trọn một hàng */
+      padding: 12px 16px;                   /* Đệm trong */
+      color: #fff;                          /* Chữ trắng */
+      background: #2f5bff;                  /* Nền xanh */
+      border-radius: 8px;                   /* Bo góc */
+      text-decoration: none;                /* Bỏ gạch chân */
+      font-weight: 600;                     /* Chữ đậm vừa */
+    }
+    nav a:hover { background: #2448d6; }    /* Đậm hơn khi rê chuột */
+  </style>
+</head>
+<body>
+  <div class="card"> <!-- Khung chứa nội dung -->
+    <div class="avatar">
+      LMD <!-- Chữ cái dự phòng khi chưa có ảnh -->
+      <img src="anh.jpg" alt="Ảnh của LE MINH DANG" onerror="this.style.display='none'"> <!-- Ảnh của bạn, lỗi thì ẩn đi -->
+    </div>
+    <h1>Trang chủ</h1>
+    <p><strong>Họ tên:</strong> LE MINH DANG</p>
+    <p><strong>Mã SV:</strong> 241A010202</p>
+
+    <nav> <!-- Menu trỏ đến các bài -->
+      <ul>
+        <li><a href="https://bt23-game.netlify.app/" target="_blank">Bài tập 23</a></li>
+        <li><a href="https://bt23a-game.netlify.app/" target="_blank">Bài tập 23a</a></li>
+        <li><a href="LINK_BAI_23B" target="_blank">Bài tập 23b</a></li>
+        <li><a href="241A010202bt26.html">Bài tập 26 - Game kiểm tra tốc độ</a></li>
+        <li><a href="huongdan.html">Hướng dẫn, Mô tả trò chơi</a></li>
+      </ul>
+    </nav>
+  </div>
+</body>
+</html>
