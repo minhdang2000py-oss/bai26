@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi"> <!-- Trang dùng tiếng Việt -->
+<head>
+  <meta charset="UTF-8"> <!-- Bảng mã UTF-8 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsive -->
+  <title>Bài tập 26 - Game kiểm tra tốc độ</title>
+  <style>
+    * { box-sizing: border-box; }            /* Padding và border tính vào kích thước */
+
+    body {
+      margin: 0;                             /* Bỏ lề mặc định */
+      padding: 20px;                         /* Đệm quanh trang */
+      font-family: "Segoe UI", Arial, sans-serif; /* Font chữ */
+      text-align: center;                    /* Căn giữa nội dung */
+      background: #eef1f5;                   /* Nền ban đầu (JS đổi màu khi bấm Đổi màu nền) */
+      color: #1b2433;                        /* Màu chữ */
+      transition: background 0.3s;           /* Đổi màu mượt 0.3 giây */
+    }
+
+    .toolbar {
+      display: flex;                         /* Xếp các nút thành hàng ngang */
+      gap: 10px;                             /* Khoảng cách giữa các phần tử */
+      justify-content: center;               /* Căn giữa ngang */
+      align-items: center;                   /* Căn giữa dọc */
+      flex-wrap: wrap;                       /* Hẹp thì xuống dòng */
+      margin-bottom: 12px;                   /* Cách phần dưới 12px */
+    }
+
+    button, select {
+      font: inherit;                         /* Cùng font với trang */
+      padding: 10px 16px;                    /* Đệm trong */
+      border-radius: 8px;                    /* Bo góc */
+      border: 2px solid #2f5bff;             /* Viền xanh */
+      background: #2f5bff;                   /* Nền xanh */
+      color: #fff;                           /* Chữ trắng */
+      cursor: pointer;                       /* Con trỏ bàn tay */
+    }
+    select { background: #fff; color: #1b2433; } /* Ô chọn: nền trắng, chữ tối */
+    button:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; } /* Khi bị khóa: mờ, con trỏ cấm */
+
+    .stats { font-size: 1.2rem; font-weight: 600; margin-bottom: 12px; } /* Dòng thời gian, điểm, level */
+    .stats span { margin: 0 10px; }          /* Khoảng cách giữa các chỉ số */
+
+    #gameArea {
+      position: relative;                    /* Làm mốc để nút mục tiêu định vị bên trong */
+      width: 100%;                           /* Rộng bằng khung chứa */
+      max-width: 700px;                      /* Tối đa 700px */
+      height: 380px;                         /* Cao 380px */
+      margin: 0 auto;                        /* Căn giữa */
+      background: rgba(255,255,255,0.7);     /* Nền trắng hơi trong suốt */
+      border: 3px dashed #2f5bff;            /* Viền xanh nét đứt */
+      border-radius: 12px;                   /* Bo góc */
+    }
+
+    #target {
+      position: absolute;                    /* Vị trí tự do bằng left/top (JS thay đổi) */
+      width: 80px;                           /* Rộng 80px */
+      height: 80px;                          /* Cao 80px */
+      border-radius: 50%;                    /* Hình tròn */
+      background: #ff5a5f;                   /* Màu đỏ */
+      border-color: #ff5a5f;                 /* Viền cùng màu */
+      font-weight: 700;                      /* Chữ đậm */
+      padding: 0;                            /* Bỏ đệm trong */
+    }
+
+    #gameArea.locked { pointer-events: none; opacity: 0.5; } /* Hết giờ: không nhận click, làm mờ */
+
+    #playerInfo { min-height: 1.4em; margin: 10px 0; font-weight: 600; } /* Chỗ hiện mã sinh viên */
+    #result { font-size: 1.5rem; font-weight: 700; color: #b3261e; }       /* Dòng kết quả cuối game */
+    #levelMsg { min-height: 1.4em; color: #0b6b2e; font-weight: 600; }     /* Thông báo lên level */
+
+    .ranking {
+      max-width: 700px;                      /* Bảng không quá 700px */
+      margin: 20px auto 0;                   /* Căn giữa, cách phía trên 20px */
+      padding: 16px;                         /* Đệm trong */
+      background: #fff;                      /* Nền trắng */
+      border-radius: 12px;                   /* Bo góc */
+    }
+    .ranking table { width: 100%; border-collapse: collapse; } /* Bảng rộng hết khung, bỏ khe giữa ô */
+    .ranking th, .ranking td { padding: 8px; border-bottom: 1px solid #dde3ee; } /* Đệm và kẻ ngang từng hàng */
+  </style>
+</head>
+<body>
+  <h1>Game kiểm tra tốc độ</h1>
+
+  <div class="toolbar"> <!-- Thanh nút điều khiển -->
+    <label>Thời gian:
+      <select id="timeSelect"> <!-- Chọn thời gian chạy ngược -->
+        <option value="30">30 giây</option>
+        <option value="45">45 giây</option>
+        <option value="60">60 giây</option>
+      </select>
+    </label>
+    <button id="startBtn">Bắt đầu</button>
+    <button id="colorBtn">Đổi màu nền</button>
+    <button id="playerBtn">Người chơi</button>
+    <button id="resetBtn">Chơi lại</button>
+  </div>
+
+  <p id="playerInfo"></p> <!-- Hiện mã sinh viên -->
+
+  <div class="stats">
+    <span>Thời gian: <b id="timeLeft">0</b></span>
+    <span>Điểm: <b id="score">0</b></span>
+    <span>Level: <b id="level">1</b></span>
+  </div>
+  <p id="levelMsg"></p> <!-- Thông báo khi lên level -->
+
+  <div id="gameArea" class="locked"> <!-- Khu vực chơi, khóa cho tới khi bấm Bắt đầu -->
+    <button id="target" disabled>CLICK</button> <!-- Nút mục tiêu -->
+  </div>
+
+  <p id="result" hidden></p> <!-- Kết quả cuối game -->
+
+  <div class="ranking"> <!-- Bảng 5 người chơi tốt nhất -->
+    <h2>Top 5 người chơi tốt nhất</h2>
+    <table>
+      <thead><tr><th>#</th><th>Người chơi</th><th>Điểm</th><th>Level</th><th>Ngày</th></tr></thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // ====== 1. Khai báo dữ liệu ======
+    const STUDENT_ID = "241A010202";        // mã sinh viên
+    const PLAYER_NAME = "LE MINH DANG";     // họ tên người chơi (lưu vào bảng xếp hạng)
+    const STORAGE_KEY = "bt26_top5";        // khóa lưu bảng xếp hạng trong LocalStorage
+
+    // Cấu hình 3 level: tốc độ tự dời nút (ms) và điểm tối đa của level
+    // Lên level khi điểm trong level đó > 2/3 điểm tối đa
+    const LEVELS = [
+      { speed: 1200, max: 15 },             // Level 1: chậm, qua level khi điểm > 10
+      { speed: 800,  max: 30 },             // Level 2: trung bình, qua level khi điểm > 20
+      { speed: 500,  max: 45 }              // Level 3: nhanh (level cuối)
+    ];
+
+    // Lấy các phần tử HTML
+    const timeSelect = document.getElementById("timeSelect");
+    const startBtn   = document.getElementById("startBtn");
+    const colorBtn   = document.getElementById("colorBtn");
+    const playerBtn  = document.getElementById("playerBtn");
+    const resetBtn   = document.getElementById("resetBtn");
+    const timeLeftEl = document.getElementById("timeLeft");
+    const scoreEl    = document.getElementById("score");
+    const levelEl    = document.getElementById("level");
+    const levelMsg   = document.getElementById("levelMsg");
+    const playerInfo = document.getElementById("playerInfo");
+    const gameArea   = document.getElementById("gameArea");
+    const target     = document.getElementById("target");
+    const resultEl   = document.getElementById("result");
+    const rankBody   = document.getElementById("rankBody");
+
+    let score = 0;          // điểm hiện tại
+    let timeLeft = 0;       // số giây còn lại
+    let levelIndex = 0;     // level hiện tại (0 = Level 1)
+    let timerId = null;     // id bộ đếm thời gian
+    let moveId = null;      // id bộ tự dời nút mục tiêu
+
+    // ====== 2. Dời nút mục tiêu đến vị trí ngẫu nhiên ======
+    function moveTarget() {
+      const maxX = Math.max(0, gameArea.clientWidth - target.offsetWidth);   // x lớn nhất, không âm
+      const maxY = Math.max(0, gameArea.clientHeight - target.offsetHeight); // y lớn nhất, không âm
+      target.style.left = Math.floor(Math.random() * maxX) + "px";           // x ngẫu nhiên
+      target.style.top  = Math.floor(Math.random() * maxY) + "px";           // y ngẫu nhiên
+    }
+
+    // Đặt bộ tự dời nút theo tốc độ của level hiện tại
+    function startMoving() {
+      clearInterval(moveId);                                      // xóa bộ cũ để không chạy chồng
+      moveId = setInterval(moveTarget, LEVELS[levelIndex].speed); // cứ speed ms thì dời nút một lần
+    }
+
+    // ====== 3. Bắt đầu chơi ======
+    function startGame() {
+      score = 0;                                // điểm về 0
+      levelIndex = 0;                           // về Level 1
+      scoreEl.textContent = 0;                  // hiện điểm
+      levelEl.textContent = 1;                  // hiện level
+      levelMsg.textContent = "";                // xóa thông báo cũ
+      timeLeft = Number(timeSelect.value);      // lấy số giây đã chọn
+      timeLeftEl.textContent = timeLeft;        // hiện thời gian
+      resultEl.hidden = true;                   // ẩn kết quả cũ
+      gameArea.classList.remove("locked");      // mở khóa khu vực chơi
+      target.disabled = false;                  // cho click nút mục tiêu
+      startBtn.disabled = true;                 // tránh bấm Bắt đầu nhiều lần
+      timeSelect.disabled = true;               // không đổi thời gian khi đang chơi
+      moveTarget();                             // đặt nút ở vị trí đầu tiên
+      startMoving();                            // bắt đầu tự dời nút theo tốc độ Level 1
+      clearInterval(timerId);                   // xóa bộ đếm cũ
+      timerId = setInterval(tick, 1000);        // mỗi giây gọi tick một lần
+    }
+
+    // ====== 4. Mỗi giây giảm thời gian ======
+    function tick() {
+      timeLeft--;                               // trừ 1 giây
+      timeLeftEl.textContent = timeLeft;        // cập nhật hiển thị
+      if (timeLeft <= 0) endGame();             // về 0 thì kết thúc
+    }
+
+    // ====== 5. Kiểm tra chuyển level ======
+    function checkLevelUp() {
+      const lv = LEVELS[levelIndex];                          // thông tin level hiện tại
+      const isLast = levelIndex === LEVELS.length - 1;        // đang ở level cuối?
+      if (!isLast && score > (2 / 3) * lv.max) {              // điểm vượt 2/3 điểm max của level
+        levelIndex++;                                         // sang level kế tiếp
+        levelEl.textContent = levelIndex + 1;                 // hiện level mới
+        levelMsg.textContent = "Chúc mừng! Bạn lên Level " + (levelIndex + 1) + "!"; // thông báo
+        startMoving();                                        // đổi sang tốc độ nhanh hơn
+      }
+    }
+
+    // ====== 6. Click trúng nút mục tiêu ======
+    target.addEventListener("click", function () {
+      score++;                                  // cộng 1 điểm
+      scoreEl.textContent = score;              // cập nhật điểm
+      checkLevelUp();                           // xem có đủ điểm lên level không
+      moveTarget();                             // dời nút sang chỗ mới
+      startMoving();                            // đặt lại bộ đếm tự dời để nút không nhảy ngay sau khi click
+    });
+
+    // ====== 7. Kết thúc game ======
+    function endGame() {
+      clearInterval(timerId);                   // dừng đồng hồ
+      clearInterval(moveId);                    // dừng tự dời nút
+      timerId = null;
+      moveId = null;
+      target.disabled = true;                   // khóa nút mục tiêu
+      gameArea.classList.add("locked");         // khóa khu vực chơi
+      startBtn.disabled = true;                 // khóa Bắt đầu
+      colorBtn.disabled = true;                 // khóa Đổi màu nền
+      playerBtn.disabled = true;                // khóa Người chơi
+      resultEl.textContent = "Hết giờ! Tổng điểm: " + score + " (Level " + (levelIndex + 1) + ")"; // kết quả
+      resultEl.hidden = false;                  // hiện kết quả
+      saveScore();                              // lưu vào bảng xếp hạng
+      renderRanking();                          // vẽ lại bảng
+    }
+
+    // ====== 8. Chơi lại ======
+    function resetGame() {
+      clearInterval(timerId);                   // dừng các bộ đếm
+      clearInterval(moveId);
+      timerId = null;
+      moveId = null;
+      score = 0;
+      levelIndex = 0;
+      scoreEl.textContent = 0;
+      levelEl.textContent = 1;
+      timeLeftEl.textContent = 0;
+      levelMsg.textContent = "";
+      resultEl.hidden = true;                   // ẩn kết quả
+      gameArea.classList.add("locked");         // khóa khu vực chơi cho tới khi bấm Bắt đầu
+      target.disabled = true;
+      startBtn.disabled = false;                // mở lại các nút
+      colorBtn.disabled = false;
+      playerBtn.disabled = false;
+      timeSelect.disabled = false;
+    }
+
+    // ====== 9. Đổi màu nền ngẫu nhiên và hiện người chơi ======
+    function randomColor() {
+      const h = Math.floor(Math.random() * 360);                      // góc màu 0-359
+      document.body.style.background = "hsl(" + h + ", 70%, 85%)";    // áp màu nhạt lên nền
+    }
+    function showPlayer() {
+      playerInfo.textContent = "Người chơi (MSSV): " + STUDENT_ID;    // hiện mã sinh viên
+    }
+
+    // ====== 10. Lưu 5 người chơi tốt nhất bằng LocalStorage ======
+    function loadRanking() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];   // đọc JSON thành mảng
+      } catch (e) {
+        return [];                                                    // lỗi hoặc không có thì mảng rỗng
+      }
+    }
+    function saveScore() {
+      const list = loadRanking();                                     // lấy bảng hiện có
+      list.push({                                                     // thêm lượt chơi vừa xong
+        name: PLAYER_NAME + " (" + STUDENT_ID + ")",
+        score: score,
+        level: levelIndex + 1,
+        date: new Date().toLocaleDateString("vi-VN")
+      });
+      list.sort(function (a, b) { return b.score - a.score; });       // sắp xếp điểm cao xuống thấp
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 5))); // chỉ giữ 5 người tốt nhất
+      } catch (e) { /* không lưu được thì bỏ qua */ }
+    }
+    function renderRanking() {
+      const list = loadRanking();                                     // đọc bảng
+      rankBody.innerHTML = "";                                        // xóa nội dung cũ
+      if (list.length === 0) {                                        // chưa có ai
+        rankBody.innerHTML = "<tr><td colspan='5'>Chưa có dữ liệu</td></tr>";
+        return;
+      }
+      list.forEach(function (p, i) {                                  // mỗi người một hàng
+        const tr = document.createElement("tr");
+        [i + 1, p.name, p.score, p.level, p.date].forEach(function (v) {
+          const td = document.createElement("td");
+          td.textContent = v;                                         // textContent để an toàn, không chèn HTML
+          tr.appendChild(td);
+        });
+        rankBody.appendChild(tr);
+      });
+    }
+
+    // ====== 11. Gắn sự kiện ======
+    startBtn.addEventListener("click", startGame);
+    colorBtn.addEventListener("click", randomColor);
+    playerBtn.addEventListener("click", showPlayer);
+    resetBtn.addEventListener("click", resetGame);
+    renderRanking();                                                  // hiện bảng khi mở trang
+  </script>
+</body>
+</html>

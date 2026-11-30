@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi"> <!-- Trang dùng tiếng Việt -->
+<head>
+  <meta charset="UTF-8"> <!-- Bảng mã UTF-8 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsive -->
+  <title>Hướng dẫn và mô tả trò chơi</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: "Segoe UI", Arial, sans-serif; background: #eef1f5; color: #1b2433; } /* Nền, font, màu chữ của trang */
+    .card { max-width: 640px; margin: 0 auto; padding: 28px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.1); } /* Khung nội dung: rộng tối đa 640px, căn giữa, bo góc, đổ bóng */
+    h1 { margin-top: 0; font-size: 1.5rem; }  /* Tiêu đề chính */
+    h2 { font-size: 1.15rem; }                /* Tiêu đề từng phần */
+    li { margin-bottom: 6px; }                /* Khoảng cách giữa các dòng trong danh sách */
+    a { color: #2f5bff; font-weight: 600; }   /* Link màu xanh, chữ đậm vừa */
+  </style>
+</head>
+<body>
+  <div class="card"> <!-- Khung nội dung -->
+    <h1>Hướng dẫn và mô tả trò chơi</h1>
+
+    <h2>Mô tả</h2>
+    <p>Đây là trò chơi kiểm tra tốc độ phản xạ click chuột. Một nút tròn đỏ xuất hiện ở vị trí ngẫu nhiên trong khung chơi, bạn click càng nhiều lần trúng nút trong thời gian chọn trước thì điểm càng cao.</p>
+
+    <h2>Cách chơi</h2>
+    <ol>
+      <li>Chọn thời gian chơi (30, 45 hoặc 60 giây) rồi bấm <b>Bắt đầu</b>.</li>
+      <li>Click vào nút tròn đỏ để ghi điểm, mỗi lần click trúng được 1 điểm và nút chuyển sang vị trí mới.</li>
+      <li>Khi đồng hồ về 0, mọi thao tác bị khóa và hiện tổng điểm. Bấm <b>Chơi lại</b> để chơi ván mới.</li>
+    </ol>
+
+    <h2>Các level</h2>
+    <ul>
+      <li><b>Level 1 (chậm):</b> nút tự dời chỗ mỗi 1,2 giây. Điểm tối đa 15, lên level khi hơn 10 điểm.</li>
+      <li><b>Level 2 (trung bình):</b> nút tự dời chỗ mỗi 0,8 giây. Điểm tối đa 30, lên level khi hơn 20 điểm.</li>
+      <li><b>Level 3 (nhanh):</b> nút tự dời chỗ mỗi 0,5 giây. Đây là level cuối.</li>
+    </ul>
+    <p>Quy tắc lên level: khi điểm vượt hơn 2/3 điểm tối đa của level đang chơi.</p>
+
+    <h2>Các nút khác</h2>
+    <ul>
+      <li><b>Đổi màu nền:</b> đổi màu nền trang ngẫu nhiên.</li>
+      <li><b>Người chơi:</b> hiện mã sinh viên của người chơi.</li>
+      <li><b>Top 5:</b> bảng 5 lượt chơi điểm cao nhất, lưu trên trình duyệt (LocalStorage).</li>
+    </ul>
+
+    <p><a href="trangchu.html">← Về trang chủ</a></p>
+  </div>
+</body>
+</html>
